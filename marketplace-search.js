@@ -17,7 +17,7 @@ async function runSearch(){
  const outcomes=await Promise.all(sources.map(async source=>{
   const section=document.getElementById(source.id),message=section.querySelector('.result-status'),holder=section.querySelector('.search-results');holder.replaceChildren();message.textContent='Searching…';
   try{
-   const params=new URLSearchParams({select:source.columns,status:'eq.'+source.state,or:'('+source.fields.map(field=>field+'.ilike."*'+literal+'*"').join(',')+')',order:source.order,limit:'100'});
+   const params=new URLSearchParams({select:source.columns,status:'eq.'+source.state,and:'('+literal.split(/\s+/).filter(Boolean).map(term=>'or('+source.fields.map(field=>field+'.ilike."*'+term+'*"').join(',')+')').join(',')+')',order:source.order,limit:'100'});
    const response=await fetch(source.url+'/rest/v1/'+source.table+'?'+params,{headers:{apikey:source.key},signal});if(!response.ok)throw Error('Search unavailable');
    const rows=await response.json();if(!Array.isArray(rows))throw Error('Search unavailable');if(current!==generation)return null;
    message.textContent=rows.length?rows.length+' matching listing'+(rows.length===1?'':'s')+(rows.length===100?' · Refine your search for more specific results.':''):'No matching listings. Try a different keyword.';
